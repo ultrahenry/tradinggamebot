@@ -1,0 +1,839 @@
+Note: The tool simplified the command to ` "C:/Program Files/Python314/python.exe" extract_rest_api.py`, and this is the output of running that command instead:
+Henry Liang@DESKTOP-HENRY MINGW64 /d/Dev/Tradinggame
+.  8                                                                            Mathematical Expressions  ................................ .....................
+........... ................................ ......................  11         Tuples, Lists, and Dictionaries  ................................ ..............
+.................. ................................ ................  11        Summary  ................................ ................................ .....
+........................... ................................ .................  12
+Using Pandas/NumPy Package – Stock Returns Example  ............................
+.... ...........................  13                                            Running the Python Interpreter  ................................ ...............
+................. ................................ ...............  13          Importing Packages  ................................ ...........................
+..... ................................ ................................ . 13    Reading In Data From CSV  ................................ .....................
+........... ................................ ....................  14           DataFrames  ................................ ................................ ..
+.............................. ................................ .............  15                                                                               Viewing Data From DataFrames  ................................ .................
+............... ................................ ............  15               Manipulating Data In DataFrames  ................................ ..............
+.................. ................................ ..........  17              Summary  ................................ ................................ .....
+........................... ................................ .................  20
+Introduction to the RIT REST API  ................................ .............
+................... ...............................  21                         Setting Up Python  ................................ ............................
+.... ................................ ................................ ... 21   Basic Use  ................................ ................................ ...
+............................. ................................ ................  21
+Important Notes  ................................ ..............................
+.. ................................ ................................ ...... 22  Submitting Orders  ................................ ............................
+.... ................................ ................................ ... 22   Cancelling Orders  ................................ ............................
+.... ................................ ................................ ... 24   Algorithmic Trading Example – Arbitrage  ................................ ......
+.......................... ...................  26                              Basic Setup ................................ ................................ ..
+.............................. ................................ ..............  26
+Arbitrage Logic  ................................ ..............................
+.. ................................ ................................ ....... 27 Running the Algorithm  ................................ ........................
+........ ................................ ...........................  29       
+
+
+
+Copyright © 2018 , Rotman School of Management.   2 Introduction
+
+The Rotman Interactive Trader (RIT) allows users to query for market data and su
+bmit trading                                                                    instructions through a REST API, as well as through a Microsoft Excel VBA -speci
+fic API. The purpose                                                            of this is to allow for program  or 'algorithmic' trading, where the computer ex
+ecutes trades based on                                                          a pre -defined set of instructions or parameters.
+
+This tutorial focuses on interacting with the REST API, which allows a language 
+-agnostic way for
+programs to interact with the RIT. In effect, most programming languages capable
+ of submitting                                                                  HTTP requests to a pre -defined web address will be able to inter act with the R
+IT. Specifically, this                                                          tutorial will use Python, as it is a general -purpose language that is commonly 
+used in the data
+science/finance domains. This tutorial assumes no previous knowledge of Python, 
+and provides an
+introduction to the concept s of programming, Python, and data manipulation befo
+re introducing                                                                  users to the RIT REST API and an in -depth example of an algorithmic arbitrage t
+rading strategy.                                                                Those users who are already familiar with Python or interacting with a REST API 
+through their
+language of choice should skip to the  Introduction to the RIT REST API  section
+, or to the detailed                                                            documentation available through the RIT Client.
+
+This tutorial does not discuss the strategies behind algorithmic trading. Rather
+, it introduces the user                                                        to the tools that are available through the RIT REST API. Users are encouraged t
+o explore possible                                                              strategies and techniques and use the building block s here to implement them.  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   3 Python/Environment Setup    
+
+Note: this tutorial is for individual users working with Python/the RIT on their
+ own computers. For                                                             mass Python/the RIT deployments, please contact your local IT administration .  
+
+Rotman Interactive Trader Install
+
+The Rotman Interactive Trader Client download and install information is availab
+le  here . To use the                                                           RIT REST API, only the Client is required. To use the Microsoft Office Excel RTD
+ links/VBA API (not                                                             used in this tutorial), the RTD  links toolkit is also required (available from 
+the same link above).
+
+Text Editor
+
+A text editor like Notepad,  Notepad++ , Notepad2 , Atom , etc. is required to w
+rite and save the Python                                                        code presented in the tutorial into  .py files. Notepad is already available on 
+all versions of Windows.
+The recommended Anaconda/Miniconda installers (next section) include the option 
+to install
+VSCode, another text editor from Microsoft.
+
+Python Distribution
+
+The recommended way to set up your Python environment/workspace is to use either
+ the  Anaconda                                                                  distribution  or the  Miniconda distribution  of Python 3.6+
+
+Anaconda already includes many of the most commonly used data science packages (
+essentially                                                                     additional tools) like NumPy (support for multidimensional arrays) and Pandas (e
+asy to use data                                                                 structures and tools for data analysis), as well as a package and vi rtual envir
+onment manager.                                                                 Miniconda only contains the package and virtual environment manager, and users c
+an manually                                                                     decide on which packages to download and install for use.
+
+Note: when installing Anaconda or Miniconda, choose to leave the option 'Add Ana
+conda to my PATH                                                                variable'  unchecked , and the option 'Register Anaconda as my default Python 3.
+x'  checked                                                                     
+Verifying Your Installation
+
+After installing Anaconda or Miniconda, please open the 'Anaconda Prompt' from t
+he Start Menu, or                                                               the Command Prompt/PowerShell if you are using a different Python distribution. 
+
+
+
+start_menu_prompt.png
+
+Copyright © 2018 , Rotman School of Management.   4 This should open a window lo
+oking similar to the following, with 'jregc ' being replaced by your user       ID. This tutorial will refer to this window as 'the prompt' from here onwards . 
+
+
+
+
+Type  python --version into the prompt and press  enter . This command asks Pyth
+on for its                                                                      current version number. The output should look similar to the following if every
+thing has been                                                                  installed correctly, where the version number is 3.6 or greater.
+
+
+
+Then type  conda --version  into the prompt and  press  enter . This command ask
+s                                                                               Anaconda/Miniconda for its current version number. The output should look simila
+r to the following                                                              if everything has been installed correctly, where the vers ion number is 4.5 or 
+greater.  In the case
+where the version number is lower than 4.5, type conda update -n base conda  to 
+get the latest version.
+
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   5
+
+Python Virtual Environments
+
+Anaconda and Miniconda come with the  conda  package and virtual environment man
+ager. Different                                                                 Python applications that users write may require different files and packages, a
+nd virtual                                                                      environments help solve this problem. A virtual environment is a self -contained
+                                                                                environment/directory that contain s its own files, installed packages, and thei
+r dependencies that                                                             will not interact with other environments' files, packages, and dependencies.   
+
+When a user initially starts the prompt, it starts in the 'base' environment, as
+ indicated on the left                                                          side of the prompt.
+
+
+
+However, it is not recommended to install additional packages in the 'base' envi
+ronment. To create a                                                            new environment, enter  conda create --name <ENV NAME> pandas numpy matplotlib  
+requests . This will create a new virtual environment, with the name supplied in
+  <ENV NAME> , and                                                              with the 'pandas', ' numpy ', ‘matplotlib’,  and 'requests' packages needed in t
+his tutorial, plus any                                                          dependencies for those packages.
+
+
+
+Copyright © 2018 , Rotman School of Management.   6
+
+In this case, the virtual environment is named 'rotman -tutorial'. Enter  y into
+ the prompt                                                                     after  conda  lists the packages that must be downloaded and installed to procee
+d and create the                                                                environment. After the environment is created, enter  conda activate <ENV NAME> 
+ or
+simply  activate <ENV NAME>  into the prompt to switch the context of the prompt
+ to that                                                                        environment.
+
+
+
+As shown in the above screenshot, after entering  conda activate rotman -tutoria
+l  into the                                                                     prompt, the prompt indicates that the current environment is 'rotman -tutorial'.
+  If a user wants to                                                            deactivate the current environment and go back to the ‘base’ environment, enter 
+conda
+deactivate .
+
+
+
+Copyright © 2018 , Rotman School of Management.   7 Introduction to Python      
+
+Create a Work Directory
+
+In the local user directory, create a work directory to store the tutorial files
+. Users can do this from                                                        the prompt by entering  mkdir <WORK DIR NAME>  to create a directory in the curr
+ent location. Then,                                                             enter  cd <PATH TO WORK DIR>  to change locations to that directory.
+
+
+
+In the above screenshot, a directory called 'rotman -tutorial' was created in th
+e                                                                               directory  C:\Users\jregc
+
+Hello World
+
+Open your preferred  text edito r, type the following into a new file, and save 
+the file in the work
+directory as  hello_world.py .
+
+def main():
+    print('Hello world!' )
+
+# this if-block tells Python to call the main() method when it runs the file    
+from the prompt
+if __name__  == '__main__' :
+    main()
+
+Then in the prompt, enter  python hello_world.py .
+
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   8
+
+This command tells Python to run the file in the local directory called  hello_w
+orld.py . Inside that                                                           file, there is a method called  main  that calls the  print  method. The  print 
+ method takes in the text
+'Hello world' as a parameter and prints it out to the prompt as  Hello world! . 
+
+In case the prompt window size needs to be changed, right -click on the top modu
+le bar from the                                                                 prompt window, choose “Properties”, click on “Layout”, and change “Width” under 
+“Window Si ze” to
+display any contents properly.
+
+
+
+
+
+
+
+
+
+
+
+
+Hello Input
+
+Python can also take in user input. For example, try saving the following into a
+ file called                                                                    hello_world2.py  and running it:
+
+def main():
+    name = input('Please enter your name: ' )
+    print('Hello', name)
+    print('Goodbye'  + name + '!')
+
+if __name__  == '__main__' :
+
+
+Copyright © 2018 , Rotman School of Management.   9     main()
+
+This time, a prompt should be display ed, asking for your name. In effect, the f
+irst line of code tells                                                         Python to print to the prompt the text  Please enter your name: , wait for an in
+put to be typed in,                                                             and then save that input into the variable called  name . The second line then t
+ells Python to                                                                  print  Hello and the value saved in the variable  name . The third line shows an
+other way of                                                                    combining text together to be printed out.
+
+
+
+But if you look at what's displayed on the third line of the output, it looks a 
+little messy. Let's fix that:
+
+def main():
+    name = input('Please enter your name: ' )
+    print('Hello', name)
+    print('Goodbye '  + name + '!')
+
+if __name__  == '__main__' :
+    main()
+
+Note the space in the quoted text 'Goodbye '.
+
+
+
+Copyright © 2018 , Rotman School of Management.   10
+
+There, that's better!
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   11 Mathematical Expressions   
+
+Like many programming languages, Python can also perform mathematical calculatio
+ns. Try saving                                                                  and running the following as  math.py :
+
+def main():
+    print('8 plus 2 equals:' , 8 + 2)
+    print('9 minus 12 equals:' , 9 - 12)
+    print('5 times 3 equals:' , 5 * 3)
+    print('10 divided by 3 equals:' , 10 / 3)
+    print('10 divided by 2 equals:' , 10 / 2)
+    print('10 divided by 3 and rounded to an integer equals:' , 10 // 3)        
+    print('10 divided by 2 and rounded to an integer equals:' , 10 // 2)        
+    print('2 raised to the 7th power equals:' , 2 ** 7)
+
+if __name__  == '__main__' :
+    main()
+
+
+
+Note that there is a difference between integer and floating -point math, where 
+floating -point
+numbers are representations of real numbers including decimals.
+
+Tuples, Lists, and Dictionaries
+
+There are also three common data structures that are used in Python: tuples, lis
+ts, and dictionaries.                                                           Tuples are comma -separated lists of values that cannot be changed once  created
+, while lists are                                                               comma -separated lists of values that can be changed. Dictionaries are lists of 
+key/value pairs that are
+associated with one another. In effect, the major difference is how to access va
+lues in the different                                                           data structures: usually one will index by number to acc ess values in tuples an
+d lists, while one will                                                         index  by key to access a value in a dictionary. The following example illustrat
+es how this works.                                                              
+
+
+
+Copyright © 2018 , Rotman School of Management.   12 def main():
+    t = (3, 5, 10, 9)
+    l = [8, 9, 5]
+    d = {'key': 'value', 'name': 'Bob'}
+
+    print('The first element in the tuple is' , t[0])
+    print('The second element in the tuple is' , t[1])
+    print('The thi rd element in the list is' , l[2])
+    print('The "name" element in the dictionary is' , d['name'])
+
+if __name__  == '__main__' :
+    main()
+
+
+
+Note that python uses 0 -based indexing, such that the first element is at posit
+ion 0, the second is a t                                                        position 1, etc.
+
+Summary
+
+This concludes a basic introduction to Python, necessary for the following secti
+ons on using                                                                    Pandas/NumPy for simple stock return calculations, as well as on using the RIT R
+EST API. You should                                                             now be able to write a simple set of instructions (a method) in Python, using a 
+pre -defined method
+(print) and execute it from the prompt.
+
+For a more detailed introduction to Python, please see  The Python Tutorial .   
+
+
+
+Copyright © 2018 , Rotman School of Management.   13 Using Pandas/NumPy  Package
+  – Stock Returns Example                                                       
+Pandas is a commonly used open -source data analysis package for Python. It prov
+ides a                                                                          comprehensive set of easy -to-use data structures and analysis tools. We'll take
+ a quick look at how                                                            to use Pandas to read in CSV data from Yahoo Finance and perform some common cal
+culations like                                                                  returns and summary statistics.
+
+Instead of writing the code into a file and then running it via  python <FILE NA
+ME>.py , we'll  use the                                                         interactive Python interpreter available via the prompt. Note however that the c
+ode can also be saved                                                           into a  .py file and run, as demonstrated in the  Introduction to Python  sectio
+n.                                                                              
+Running the Python Interpreter
+
+To run the Python interpreter, simply enter  python  into the prompt, first ensu
+ring that the 'rotman -                                                         tutorial' (or other) virtual environment is active and the prompt is in your wor
+king directory.                                                                 
+
+
+As the screenshot shows, the Python interpreter is active, running Python versio
+n 3.6.5.                                                                        The >>> shows that we are in interactive mode, and can enter commands to be inte
+rpreted by                                                                      Python.
+
+To exit the Python interpreter, enter the command  exit().
+
+Importing Packages
+
+To import packages, either into a Python file or into the interpreter, type the 
+following lines:
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+
+Copyright © 2018 , Rotman School of Management.   14
+
+These three lines import the 'pandas', 'numpy', and 'matplotlib.pyplot' packages
+ that we installed in                                                           the 'rotman -tutorial' virtual environment which was set up in the  Python Virtu
+al                                                                              Environments  section of the tutorial. Additionally, we create nickname s to ref
+erence them by ('pd',                                                           'np', and 'plt' respectively). The next section will show how to call methods fr
+om these packages.                                                              
+Reading In Data From CSV
+
+Let's get some data in the form of a CSV file to read. Go to  Yahoo Finance , qu
+ery an equity ticker, and                                                       download a 1Y span of historical daily data. Save this CSV in your work director
+y, as set up in                                                                 the Create A Work Directory  section.
+
+In this tutorial, we're using Netflix (NFLX) historical data.
+
+df = pd.read_csv( 'NFLX.csv' )
+
+
+
+This command calls the read_csv( ) method available in the 'pandas' package, pas
+sing in the filename                                                            'NFLX.csv' as the parameter specifying the file to open and read in the same dir
+ectory. Relative paths                                                          
+
+Copyright © 2018 , Rotman School of Management.   15 are also possible, for exam
+ple  pd.read_csv('data/NFLX.csv')  would read a 'NFLX.csv' file                 located in a subdirectory named 'data'.
+
+After reading the data in from the CSV file, the read_csv() method returns it as
+ a DataFrame object,                                                            and the variable named  df (for DataFrame) refers to that DataFrame object.     
+
+DataFrames
+
+DataFrames  are the primary data structure in Pandas, and can be thought of as t
+wo dimensional                                                                  tables with labeled axes, similar to how data is laid out in a  .csv or .xls/.xs
+lx  file in rows and                                                            columns.
+
+Viewing Data From DataFrames
+
+df.dtypes
+
+
+
+The dtypes  attribute provides a list of the data types of each column.
+
+df.head()
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   16 The head() method display t
+he first 5 rows in the DataFrame . A different number of rows to display        can be passed in as a parameter (for example  df.head(10)  would display the fir
+st 10 rows).                                                                    
+df.tail()
+
+
+
+The tail() method displays the last 5 rows in the DataFrame . A different number
+ of rows to display                                                             can be passed in as a parameter (for example  df.tail(20)  would display the las
+t 20 rows).                                                                     
+df.describe()
+
+
+
+The describe() method calculates and displays some common sample statistics for 
+the DataFrame's
+columns, including the count, mean, standard deviation, min/max values, and quar
+tiles. It skips NA                                                              values.
+
+df['Adj Close' ]
+
+
+Copyright © 2018 , Rotman School of Management.   17
+
+Display a column from the DataFrame, selected by label.
+
+Manipulating Data In DataFrames
+
+It's also possible to add new columns to a DataFrame and perform other calculati
+ons:                                                                            
+df['Daily Return' ] = df['Adj Close' ].pct_change()
+df['10DMA'] = df['Adj Close' ].rolling( window=10, center=False).mean()
+df['30DMA'] = df['Adj Close' ].rolling( window=30, center=False).mean()
+summary = df.describe()
+
+From the commands above, three additional columns (‘Daily Return’, ‘10DMA’, and 
+‘30DMA’) are
+added to the DataFrame. The ‘Daily Return’ column is calculated by calling the p
+ct_change() method,                                                             which calculates the percentage change between each row in the ‘Adj Close’ colum
+n. The ‘10DMA’                                                                  and ‘30DMA’ columns are calculated by creating rolling 10 -day or 30 -day window
+s on the rows in                                                                the ‘Adj  Close’ column, and then calculating the mean on those windows.        
+
+Then the ‘summary’ variable is defined as ‘df.describe()’. As demonstrated in th
+e previous section,                                                             this method will display some common sample statistics whenever a user types ‘su
+mmary’ and hit s                                                                enter in the prompt.
+
+Using the daily return values, a user can also calculate an annualized volatilit
+y. From the command                                                             below, a standard deviation of the daily returns is first calculated and multipl
+ied by the square root                                                          of the number of trading days in a year.
+
+annual_vol = df['Daily Return'].std() * np.sqrt(df[ 'Adj Close '].count())      
+
+A user can simply type in ‘annual_vol ’ and hit enter in the prompt to query the
+ calculated annualized                                                          volatility.
+
+
+
+Copyright © 2018 , Rotman School of Management.   18 The to_csv() method allows 
+a user to export the DataFrame to a csv file. Using the following sample        
+commands, a user can export the entire DataFrame as a csv file with a file name 
+‘NFLX_calculated.csv’
+or just the summary part with a file name ‘NFLX_summar y.csv’. The exported file
+s will be made                                                                  available in the same directory.
+df.to_csv( 'NFLX_calculated.csv' )
+df.describe().to_csv( 'NFLX_summary.csv' )
+
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   19 NFLX_calculated.csv        
+
+
+NFLX_summary.csv
+
+
+Copyright © 2018 , Rotman School of Management.   20
+Summary
+
+This concludes a basic introduction to the use of the Pandas package for data an
+alysis, similar to the                                                          basic data analysis and manipulations one would perform in Microsoft Office Exce
+l. For more                                                                     information about other methods to view and manipulate data i n Pandas, please r
+efer to the  current                                                            documentation .
+
+
+
+
+
+Copyright © 2018 , Rotman School of Management.   21 Introduction to the RIT RES
+T API                                                                           
+REST APIs are a way of interacting with an application by sending HTTP requests 
+(like those made
+by a web browser) to pre -defined URL endpoints (essentially web addresses) to r
+equest information                                                              or perform certain actions. Because the requests are made to URL endpoints, it's
+ possible to use most                                                           programming languages to interact with a REST API, rather than being constrained
+ to the use of only                                                             one language (for example via the VBA or MATLAB specific APIs).
+
+The RIT Client provides a simple REST API to request information about the curre
+ntly running case,                                                              as well as to submit/cancel trades and accept/decline tender offers.  Detailed d
+ocumentation  about                                                             all the available functionality is available, but this tutorial will provide a b
+rief introduction to                                                            interacting with the REST API via Python.
+
+Setting Up Python
+
+The 'requests' package in Python provides a set of methods to make and interact 
+with HTTP requests,
+greatly simplifying the process. If you did not download and install it as part 
+of the  virtual
+environment set up , then run  conda install -n <ENV NAME> requests  or pip inst
+all                                                                             requests  to download and install it.
+
+Similarly to the  Introduction to Python  section, the code examples can be save
+d into  .py files in the                                                        working directory and run by entering  python <FILE NAME>.py  into the prompt.  
+
+Basic Use
+
+The basic steps to use the 'requests' package to interact with the RIT REST API 
+are as follows:
+1. Import the 'requests' package.
+2. Save your API key for easy access.
+3. Create a Session object to manage connections and requests to the RIT client.
+                                                                                4. Add the API key to the Session to authenticate with  every request .
+5. Make a request to the appropriate URL endpoint, usually using the get() or po
+st() methods.                                                                   o In general, the base URL is  http://localhost:9999/v1/  followed by a method n
+ame                                                                             and potentially some parameters.
+o For example, the  /case  endpoint would look like  http://localhost:9999/v1/ca
+se                                                                              o Or the  /orders  endpoint would look
+like http://localhost:9999/v1/orders&ticker=CRZY&type=MARKET&quantity=100       
+&action=BUY, where  &ticker=CRZY&type=MARKET&quantity=100&action=BUY  are       
+query parameters specifying a market buy order for 1000 shares of 'CRZY'.       
+6. Check that the response is as expected.
+7. Parse the returned data (if applicable) by calling the json() method.        
+8. Do something with the parsed data.
+
+
+
+Copyright © 2018 , Rotman School of Management.   22 For example, consider the f
+ollowing example to get the current case status and print out the tick          number  (time elapsed in the case) . The inline comments match the lines of code
+ with the steps above:                                                          import requests # step 1
+API_KEY = {'X-API-key': 'YOUR API KEY HERE '} # step 2
+
+def main():
+    with requests.Session() as s: # step 3
+        s.headers.update( API_KEY) # step 4
+        resp = s.get('http://localhost:9999/v1/case ') # step 5
+        if resp.ok: # step 6
+            case = resp.json() # step 7
+            tick = case['tick'] # accessing the 'tick' value that was returned  
+            print('The case is on tick ', tick) # step 8
+
+if __name__  == '__main__ ':
+    main()
+
+Important Notes
+
+The port in the URL endpoint (9999 in the examples above) may be different, as n
+oted in the                                                                     documentation. Users can check what port and API key to use by clicking on the  
+API icon on the
+bottom status bar in the RIT client .
+
+Additionally, users can authenticate during an HTTP request by either submitting
+ a header (as in the                                                            examples throughout this tutorial, where the session.headers dictionary is updat
+ed to include the API                                                           key), or the API key can be passed directly into the URL as another query parame
+ter                                                                             via &key=YOURAPIKEYHERE ).
+
+Submitting Orders
+
+Orders can be submitted to the RIT Client by submitting a  POST request to      
+http://localhost:9999/v1/orders , with the following query parameters:
+
+Parameter  Possible Values
+ticker * Tickers representing securities in the case
+type*  ‘MARKET’ or ‘LIMIT’
+quantity*  A number; quantity to trade
+action*  ‘BUY’ or ‘SELL’
+price  A number; required for ‘LIMIT’ orders
+
+Note that parameters with an asterisk are required.
+
+
+
+Copyright © 2018 , Rotman School of Management.   23 import requests
+API_KEY = {'X-API-key': 'YOUR API KEY HERE '}
+
+def main():
+    with requests.Session() as s:
+        s.headers.update( API_KEY)
+        mkt_buy_params = {'ticker': 'CRZY', 'type': 'MARKET', 'quantity ': 1000,
+                                                                                'action': 'BUY'}
+        resp = s.post('http://localhost:9999/v1/orders ', params=mkt_buy_params)
+                                                                                        if resp.ok:
+            mkt_order = resp.json()
+            id = mkt_order[ 'order_id ']
+            print('The market buy order was submitted and has ID ', id)
+        else:
+            print('The order was not successfully submitted! ')
+
+if __name__  == '__main__ ':
+    main()
+
+The example above shows the steps to submit a market buy order for 1000 shares o
+f 'CRZY'. The                                                                   order parameters are first saved into a dictionary, and then passed into the pos
+t request                                                                       using  params=mkt_buy_params .
+
+In this example, we also check the response that is returned, to determine wheth
+er the order was                                                                successfully submitted (HTTP status code 200) or not, and then parse and return 
+information about
+the order if successful.
+
+import requests
+API_KEY = {'X-API-key': 'YOUR API KEY HERE '}
+
+def main():
+    with requests.Session() as s:
+        s.headers.update( API_KEY)
+        lmt_sell_params = {'ticker': 'CRZY', 'type': 'LIMIT', 'quantity ': 2000,
+                                                                                'price': 10.00, 'action': 'SELL'}
+        resp = s.post('http://localhost:9999/v1/orders ', params=lmt_sell_params
+)                                                                                       if resp.ok:
+            lmt_order = resp.json()
+            id = lmt_order[ 'order_id ']
+            print('The limit sell order was submitted and has ID ', id)
+        else:
+            print('The order was not successfully submitted! ')
+
+if __name__  == '__main__ ':
+    main()
+
+The example above shows the steps to submit a limit sell order for 2000 shares o
+f 'CRZY' at a price                                                             of 10.00. The order parameters are first saved into a dictionary, and then passe
+d into the post request                                                         using  params=lmt_sell_params .
+
+In this example, we also check the response that is returned, to determine wheth
+er the order was                                                                successfully submitted (HTTP status code 200) or not, and then parse and return 
+information about
+the order if successful.
+
+Copyright © 2018 , Rotman School of Management.   24
+Cancelling Orders
+
+Specific orders can be cancelled by order ID, or bulk cancelled by query string 
+to match orders.
+
+import requests
+API_KEY = {'X-API-key': 'YOUR API KEY HERE '}
+
+def main():
+    with requests.Session() as s:
+        s.headers.update( API_KEY)
+        order_id = 100 # assuming the order to cancel has ID 100
+        resp = s.delete( 'http://localhost:9999/v1/orders/ {}'.format(order_id))
+                                                                                        if resp.ok:
+            status = resp.json()
+            success = status['success']
+            print('The order was successfully cancelled? ', success)
+
+if __name__  == '__main__ ':
+    main()
+
+The example above shows how to cancel a specific order by submitting a  DELETE  
+request. Notice that
+instead of passing a parameter into the request, the order ID has to be added to
+ the end of the URL,                                                            where the  {} curly braces are located, by using the format() method.
+
+After the response is returned, it is parsed to check if the order cancellation 
+was successful or not, as
+indicated by the value of  status['success'] .
+
+import requests
+API_KEY = {'X-API-key': 'YOUR API KEY HERE '}
+
+def main():
+    with requests.Session() as s:
+        s.headers.update( API_KEY)
+        cancel_params = {'all': 0, 'query': 'Price>20.10 AND Volume<0 '} # cance
+l all                                                                           open sell orders with a price over 20.10
+        resp = s.post('http://localhost:9999/v1/commands/cancel ',
+params=cancel_params)
+        if resp.ok:
+            status = resp.json()
+            cancelled = status['cancelled_order_ids ']
+            print('These orders were cancelled: ', cancelled)
+
+if __name__  == '__main__ ':
+    main()
+
+Orders can also be bulk cancelled via a  POST request to
+http://localhost:9999/v1/commands/cancel . In the example above, the query for  
+'Price>20.10 AND Volume<0' would select all open orders with a price above 20.10
+ and volume less                                                                than 0 (i.e. sell orders).
+
+The response returned will be a list of order IDs for those orders that were can
+celled.                                                                         
+
+Copyright © 2018 , Rotman School of Management.   25 Other possible query parame
+ters are as follows:                                                            
+Parameter  Possible Values
+all 0 or 1; set to 1 to cancel all open orders
+ticker  Tickers representing securities in the case;
+cancels all open orders for the given ticker
+ids Order ids separated by commas
+query  A query string to cancel orders that fulfil
+the given criteria
+
+
+
+Copyright © 2018 , Rotman School of Management.   26 Algorithmic Trading Example
+ – Arbitrage                                                                    
+This example assumes that users are building the arbitrage Python code while con
+nected to the RIT                                                               Client with the ALGO1 case running. By default, the case runs for 300 seconds an
+d there is on e                                                                 security that is traded on two different exchanges - CRZY_A and CRZY_M.
+
+Before starting, please ensure that the 'requests' package has been installed in
+ your Python virtual                                                            environment, as described in the  Setting Up Python  section above. Then, create
+ a new  .py file in                                                             your working directory (e.g. algo1.py).
+
+Basic Setup
+
+Similar to the example in the  Basic Use  section, we will  first import the ‘re
+quests’ package as well as                                                      the ‘signal’ and ‘time’ packages in order to create some helpful boilerplate cod
+e to handle exceptions                                                          and CTRL+C commands to stop the algorithm.  Then, we’ll also s ave the API key f
+or easy access.                                                                 
+
+
+While there are many other ways to switch on/off the arbitrage algorithm, we wil
+l use the current                                                               time (or 'tick') of the simulation case to signal when the algorithm should run.
+  Therefore, w e then                                                           need a method to get the current case status and return the cu rrent time (or 't
+ick'). So we create a                                                           helper method to send a  GET  request to  http://localhost:9999/v1/case .       
+
+
+
+We also need a way to get the current bid and ask prices for a given security fr
+om the case.                                                                    
+
+Copyright © 2018 , Rotman School of Management.   27
+
+We can get the market book for a security by submitting a  GET  request
+to http://localhost:9999/v1/securities/book , with a query parameter of  ticker 
+ equal to the ticker.
+After checking that the response is 'OK', we then parse the response. Finally, w
+e return the price of                                                           the first bid and price of the first ask as a tuple, as they are sorted in order
+ of competitive price.                                                          
+We’ll now set up the basic set up of a main () method as shown below.
+
+
+
+Operationally, when the file is run with  python <FILENAME>.py , the get_tick(se
+ssion) method will be                                                           called to return the current time of the case, and while (a) the time is greater
+ than 5 seconds into the                                                        case and less than 295 seconds into the case, and (b) the 'shutdown' flag is fal
+se, the code in the while -                                                     loop w ill run. As the inline comment notes, it's important to update the tick v
+ariable at the end of the                                                       loop, so that the algorithm knows whether to continue running the while -loop or
+ not.                                                                           
+Arbitrage Logic
+
+Now that we have the helper methods to request information from the case, we jus
+t need to program                                                               the trading logic to check for arbitrage opportunities and submit the appropriat
+e trades.  We will                                                              write the trading logic under the ‘while’ command from the main() method to ensu
+re that it only runs                                                            when the case is running.
+
+
+
+Copyright © 2018 , Rotman School of Management.   28
+
+Since ticker_bid_ask( ) returns both a bid price and an ask price for a particul
+ar security, we’ll define                                                       the bid and ask prices for each security using the method.
+
+The two arbitrage opportunities that exist are if the ask price of CRZY_A is les
+s than the bid price of                                                         CRZY_M, or if the ask price of CRZY_M is less than the bid price of CRZY_A.  The
+refore, we’ll write an                                                          if statement to check the two prices.
+
+If the two prices are ‘crossed’ (i.e. once the if statement condition is satisfi
+ed), we’ll submit a pair of                                                     market orders to buy one security at the ask price and to sell the other securit
+y at the bid price in                                                           order to capture the arbitrage profit. The cor responding commands are shown bel
+ow.                                                                             
+
+
+In the first case, the algorithm should submit a market order to buy CRZY_A and 
+a market order to
+sell CRZY_M.  In the second case, the algorithm should submit a market order to 
+buy CRZY_M and a
+market order to sell CRZY_A.  A sleep() method was implemented after each pair o
+rder submission to                                                              ensure a stable execution of orders.
+
+
+
+Copyright © 2018 , Rotman School of Management.   29
+Running the Algorithm
+
+Here’s how the complete algorithmic command should look like:
+
+In order to run the algorithm, ensure that the RIT client is connected and the R
+EST API is enabled.                                                             Then, from the working directory, enter  python <FILENAME>.py  into the prompt. 
+To stop the
+algorithm before the case is finished, press  CTRL+C. If the file name has any s
+pace in it, please enter                                                        python “<FILENAME>.py ”
+
+
+
+Copyright © 2018 , Rotman School of Management.   30 Note : if students make cha
+nges to the algorithm's code while it is running in the prompt, those changes   will not be reflected  in what is running. Students will have to stop and restar
+t the algorithm.                                                                
